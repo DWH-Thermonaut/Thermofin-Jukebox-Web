@@ -880,5 +880,233 @@
     "Name": "sunshine live 90er",
     "Genre": "90er",
     "URL": "https://stream.sunshine-live.de/90er/mp3-192/&utm_source=radio.menu/"
+  },
+   {
+    "ID": "148",
+    "Name": "bigFM Mashup",
+    "Genre": "Dance",
+    "URL": "https://stream.bigfm.de/mashup/mp3-128/"
+  },
+  {
+    "ID": "149",
+    "Name": "bigFM EDM & Progressive",
+    "Genre": "Dance",
+    "URL": "https://stream.bigfm.de/edm/mp3-128/"
+  },
+  {
+    "ID": "150",
+    "Name": "bigFM Tomorrowland",
+    "Genre": "Dance",
+    "URL": "https://stream.bigfm.de/tomorrowland/mp3-128/"
+  },
+  {
+    "ID": "151",
+    "Name": "bigFM HipHop",
+    "Genre": "Hip-Hop",
+    "URL": "https://stream.bigfm.de/hiphop/mp3-128/"
+  },
+  {
+    "ID": "152",
+    "Name": "bigFM US Rap & HipHop",
+    "Genre": "Hip-Hop",
+    "URL": "https://stream.bigfm.de/ushiphop/mp3-128/"
+  },
+  {
+    "ID": "153",
+    "Name": "bigFM Oldschool Rap & HipHop",
+    "Genre": "Hip-Hop",
+    "URL": "https://stream.bigfm.de/oldschoolrap/mp3-128/"
+  },
+  {
+    "ID": "154",
+    "Name": "bigFM Deutschrap rasiert",
+    "Genre": "Hip-Hop",
+    "URL": "https://stream.bigfm.de/rapfeature/mp3-128/"
+  },
+  {
+    "ID": "155",
+    "Name": "bigFM Deutschrap rasiert brandneu",
+    "Genre": "Hip-Hop",
+    "URL": "https://stream.bigfm.de/hiphopcharts/mp3-128/"
+  },
+  {
+    "ID": "156",
+    "Name": "bigFM Oldschool Deutschrap",
+    "Genre": "Hip-Hop",
+    "URL": "https://stream.bigfm.de/oldschooldeutschrap/mp3-128/"
+  },
+  {
+    "ID": "157",
+    "Name": "bigFM RnB",
+    "Genre": "Hip-Hop",
+    "URL": "https://stream.bigfm.de/rnb/mp3-128/"
+  },
+  {
+    "ID": "158",
+    "Name": "bigFM Groovenight",
+    "Genre": "Hip-Hop",
+    "URL": "https://stream.bigfm.de/groovenight/mp3-128/"
+  },
+  {
+    "ID": "159",
+    "Name": "bigFM Turn Up",
+    "Genre": "Hip-Hop",
+    "URL": "https://stream.bigfm.de/urbanclubbeats/mp3-128/"
+  },
+  {
+    "ID": "160",
+    "Name": "bigFM Dancehall / Reggae / Afrobeats",
+    "Genre": "Reggae",
+    "URL": "https://stream.bigfm.de/dancehall/mp3-128/"
+  },
+  {
+    "ID": "161",
+    "Name": "bigFM Latin Beats",
+    "Genre": "Dance",
+    "URL": "https://stream.bigfm.de/latin/mp3-128/"
+  },
+  {
+    "ID": "162",
+    "Name": "bigFM Worldbeats",
+    "Genre": "Dance",
+    "URL": "https://stream.bigfm.de/worldbeats/mp3-128/"
+  },
+  {
+    "ID": "163",
+    "Name": "bigFM 2000er",
+    "Genre": "Pop",
+    "URL": "https://stream.bigfm.de/2000er/mp3-128/"
+  },
+  {
+    "ID": "164",
+    "Name": "bigFM 2010er",
+    "Genre": "Pop",
+    "URL": "https://stream.bigfm.de/2010er/mp3-128/"
+  },
+  {
+    "ID": "165",
+    "Name": "bigFM Throwback",
+    "Genre": "Pop",
+    "URL": "https://stream.bigfm.de/throwback/mp3-128/"
+  },
+  {
+    "ID": "166",
+    "Name": "bigFM Just Music",
+    "Genre": "Pop",
+    "URL": "https://stream.bigfm.de/justmusic/mp3-128/"
+  },
+  {
+    "ID": "167",
+    "Name": "bigFM Sunset Lounge",
+    "Genre": "Chillout",
+    "URL": "https://stream.bigfm.de/sunsetlounge/mp3-128/"
+  },
+  {
+    "ID": "168",
+    "Name": "bigFM LoFi Focus",
+    "Genre": "Chillout",
+    "URL": "https://stream.bigfm.de/lofifocus/mp3-128/"
+  },
+  {
+    "ID": "169",
+    "Name": "bigFM Sports & Workout",
+    "Genre": "Dance",
+    "URL": "https://stream.bigfm.de/sports/mp3-128/"
+  },
+  {
+    "ID": "170",
+    "Name": "bigFM Rock am Ring",
+    "Genre": "Rock",
+    "URL": "https://stream.bigfm.de/rockamring/mp3-128/"
+  },
+  {
+    "ID": "171",
+    "Name": "Rock FM - bigFM",
+    "Genre": "Rock",
+    "URL": "https://stream.bigfm.de/rockfm-bigfm/mp3-128/"
+  },
+  {
+    "ID": "172",
+    "Name": "bigFM bigBalkan",
+    "Genre": "Pop",
+    "URL": "https://stream.bigfm.de/balkan/mp3-128/"
+  },
+  {
+    "ID": "173",
+    "Name": "bigFM bigMuzyka",
+    "Genre": "Pop",
+    "URL": "https://stream.bigfm.de/russia/mp3-128/"
+  },
+  {
+    "ID": "174",
+    "Name": "bigFM bigSES",
+    "Genre": "Pop",
+    "URL": "https://stream.bigfm.de/turkey/mp3-128/"
+  },
+  {
+    "ID": "175",
+    "Name": "bigFM Xmas",
+    "Genre": "Pop",
+    "URL": "https://stream.bigfm.de/xmas/mp3-128/"
+  },
+  {
+    "ID": "176",
+    "Name": "bigFM Baden-Württemberg",
+    "Genre": "Pop",
+    "URL": "https://stream.bigfm.de/bw/mp3-128/"
+  },
+  {
+    "ID": "177",
+    "Name": "bigFM Bayern",
+    "Genre": "Pop",
+    "URL": "https://stream.bigfm.de/bayern/mp3-128/"
+  },
+  {
+    "ID": "178",
+    "Name": "bigFM Berlin",
+    "Genre": "Pop",
+    "URL": "https://stream.bigfm.de/berlin/mp3-128/"
+  },
+  {
+    "ID": "179",
+    "Name": "bigFM Bremen",
+    "Genre": "Pop",
+    "URL": "https://stream.bigfm.de/bremen/mp3-128/"
+  },
+  {
+    "ID": "180",
+    "Name": "bigFM Hamburg",
+    "Genre": "Pop",
+    "URL": "https://stream.bigfm.de/hamburg/mp3-128/"
+  },
+  {
+    "ID": "181",
+    "Name": "bigFM Hessen",
+    "Genre": "Pop",
+    "URL": "https://stream.bigfm.de/hessen/mp3-128/"
+  },
+  {
+    "ID": "182",
+    "Name": "bigFM Niedersachsen",
+    "Genre": "Pop",
+    "URL": "https://stream.bigfm.de/niedersachsen/mp3-128/"
+  },
+  {
+    "ID": "183",
+    "Name": "bigFM NRW",
+    "Genre": "Pop",
+    "URL": "https://stream.bigfm.de/nrw/mp3-128/"
+  },
+  {
+    "ID": "184",
+    "Name": "bigFM Rheinland-Pfalz",
+    "Genre": "Pop",
+    "URL": "https://stream.bigfm.de/rlp/mp3-128/"
+  },
+  {
+    "ID": "185",
+    "Name": "bigFM Saarland",
+    "Genre": "Pop",
+    "URL": "https://stream.bigfm.de/saarland/mp3-128/"
   }
 ]
