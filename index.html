@@ -1687,7 +1687,7 @@
     <audio id="audio" preload="none" x-webkit-airplay="allow"></audio>
 
     <script>
-const APP_VERSION = "1.11.5";
+const APP_VERSION = "1.11.6";
 const APP_NAME = "DWH’s Jukebox";
 /* Adresse des eigenen Titel-Dienstes (Cloudflare Worker, siehe titel-dienst/worker.js), leer = nur direkte Abfrage */
 const TITLE_SERVICE = "https://jukebox-titel.ronny-herold-c5a.workers.dev/";
@@ -2059,6 +2059,7 @@ function play(station) {
                           rememberLast(station);
                           setStatus("Verbinde …");
                           interrupted = false;
+                          clearBgRetry();
                           clearReconnect();
                           Object.assign(attempt, { id: station.ID, urls: streamUrls(station), i: 0, played: false });
                           tryStream();
@@ -2069,6 +2070,7 @@ function play(station) {
 function stop() {
                           clearTimeout(attempt.timer); attempt.id = null; attempt.played = false;
                           interrupted = false;
+                          clearBgRetry();
                           clearReconnect();
                           stopMeta();
                           releaseSource();
@@ -2090,7 +2092,27 @@ audio.addEventListener("waiting", () => {
                           if (attempt.played) { clearTimeout(reconnect.watch); reconnect.watch = setTimeout(() => { if (audio.readyState < 3) scheduleReconnect("Stream hängt"); }, 10000); }
 });
 audio.addEventListener("ended", () => { if (attempt.played) scheduleReconnect("Stream beendet"); });
-let interrupted = false;
+let interrupted = false, bgRetry = 0, interruptRetries = 0;
+const INTERRUPT_RETRY_DELAYS = [15, 30, 60];
+function clearBgRetry() { clearTimeout(bgRetry); bgRetry = 0; interruptRetries = 0; }
+function scheduleBgRetry() {
+                          clearTimeout(bgRetry);
+                          const delay = INTERRUPT_RETRY_DELAYS[Math.min(interruptRetries, INTERRUPT_RETRY_DELAYS.length - 1)];
+                          interruptRetries++;
+                          // Läuft auch während die Seite im Hintergrund ist (ggf. vom Browser verzögert) -
+                          // so kommt die Jukebox auch zurück, ohne dass man die App wieder öffnen muss.
+                          bgRetry = setTimeout(tryResume, delay * 1000);
+}
+function tryResume() {
+                          if (!interrupted || !current || !attempt.id || attempt.id !== current.ID) return;
+                          play(current);
+                          // play() setzt "interrupted" selbst zurück (Neustart) - hier bewusst wieder auf true,
+                          // bis das "playing"-Event den Erfolg bestätigt. Sicherheitsnetz: scheitert dieser
+                          // Versuch (Anruf/Wecker noch aktiv) ohne erneutes "pause"-Event, wird später nochmal
+                          // versucht. Klappt es, räumt das "playing"-Event unten auf und bricht die Kette ab.
+                          interrupted = true;
+                          scheduleBgRetry();
+}
 audio.addEventListener("pause", () => {
                           updatePlayButton();
                           if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
@@ -2099,14 +2121,20 @@ audio.addEventListener("pause", () => {
                           if (!audio.getAttribute("src")) return;
                           // Alles andere ist eine Unterbrechung von außen (Anruf, Wecker, Sprachassistent): NICHT sofort
                           // neu verbinden, sonst kämpft die Jukebox mit dem Anruf/Wecker um den Ton und verdrängt ihn.
-                          // Stattdessen merken und erst zurückkommen, wenn die Seite wieder sichtbar/aktiv ist
-                          // (Anruf beendet, Wecker weg) - siehe resumeAfterInterruption().
-                          if (attempt.played && current && attempt.id === current.ID) { setStatus("Pausiert (Ton anderweitig belegt)"); interrupted = true; }
+                          if (attempt.played && current && attempt.id === current.ID) {
+                                                    setStatus("Pausiert (Ton anderweitig belegt)");
+                                                    interrupted = true;
+                                                    // Verbindung sauber kappen: sonst läuft unser Nachladen im Hintergrund
+                                                    // unkontrolliert weiter und puffert, obwohl nichts davon abgespielt wird.
+                                                    releaseSource();
+                                                    interruptRetries = 0;
+                                                    scheduleBgRetry();
+                          }
 });
+audio.addEventListener("playing", () => { interrupted = false; clearBgRetry(); });
 function resumeAfterInterruption() {
                           if (!interrupted || document.hidden || !current || !attempt.id || attempt.id !== current.ID) return;
-                          interrupted = false;
-                          play(current);
+                          tryResume();
 }
 document.addEventListener("visibilitychange", resumeAfterInterruption);
 window.addEventListener("focus", resumeAfterInterruption);
@@ -2355,6 +2383,7 @@ $("closeX").addEventListener("click", () => toggleSheet(false));
 
 /* Was ist neu: Versionsverlauf; der Punkt am Knopf zeigt eine noch nicht angesehene Version */
 const CHANGELOG = [
+                          { v: "1.11.6", d: "2026-12-27", items: ["Nach einem Anruf oder Wecker kommt die Wiedergabe jetzt auch automatisch zurück, wenn die App dabei im Hintergrund bleibt – nicht erst beim erneuten Öffnen", "Während der Ton anderweitig belegt ist, wird die Verbindung sauber getrennt statt im Hintergrund unkontrolliert weiterzupuffern"] },
                           { v: "1.11.5", d: "2026-12-27", items: ["Korrektur aus 1.11.4: bei einem Anruf/Wecker geht der Player jetzt erst in Pause, statt sofort um den Ton zu kämpfen und ihn zu verdrängen; zurück kommt er automatisch, sobald die Seite wieder aktiv ist"] },
                           { v: "1.11.4", d: "2026-12-27", items: ["Nach einem Anruf, Wecker oder Sprachassistent, der den Ton übernimmt, verbindet sich der Player von selbst neu statt stumm zu bleiben", "Netzwerkwechsel (z. B. WLAN auf Mobilfunk), bei dem die alte Verbindung keine Fehlermeldung mehr liefert, wird jetzt zuverlässig erkannt und automatisch neu verbunden"] },
                           { v: "1.11.3", d: "2026-12-23", items: ["Korrektur aus 1.11.2 gilt jetzt für jede Wiedergabeart (vorher nur beim neuen Edge-Fix-Weg); behebt auch über Stunden wachsenden Rückstand bei der normalen Wiedergabe"] },
