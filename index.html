@@ -1687,7 +1687,7 @@
     <audio id="audio" preload="none" x-webkit-airplay="allow"></audio>
 
     <script>
-const APP_VERSION = "1.11.3";
+const APP_VERSION = "1.11.4";
 const APP_NAME = "DWH’s Jukebox";
 /* Adresse des eigenen Titel-Dienstes (Cloudflare Worker, siehe titel-dienst/worker.js), leer = nur direkte Abfrage */
 const TITLE_SERVICE = "https://jukebox-titel.ronny-herold-c5a.workers.dev/";
@@ -1943,7 +1943,7 @@ function scheduleReconnect(reason) {
                    Dort holt die App den Stream selbst und reicht ihn über Media Source Extensions als MP3/AAC weiter: Ton nach 1–2 s.
                    Safari und Sender ohne Freigabe (CORS) oder mit anderem Format spielen wie bisher direkt über das Audio-Element. */
 const MSE_TYPES = { "audio/mpeg": "audio/mpeg", "audio/mp3": "audio/mpeg", "audio/mpeg3": "audio/mpeg", "audio/aac": "audio/aac", "audio/aacp": "audio/aac", "audio/x-aac": "audio/aac" };
-const MSE_KEEP = 30, MSE_TRIM_AFTER = 90, LIVE_MAX_AHEAD = 8, LIVE_CATCHUP_TO = 3;
+const MSE_KEEP = 30, MSE_TRIM_AFTER = 90, LIVE_MAX_AHEAD = 8, LIVE_CATCHUP_TO = 3, MSE_STALL_MS = 8000;
 const mse = { session: 0, ctrl: null };
 const canUseMse = url => !isSafari && "MediaSource" in window && MediaSource.isTypeSupported("audio/mpeg") && !/\.(m3u8?|pls)(\?|$)/i.test(url);
 /* Alten Stream samt Puffer verwerfen, sonst spielt der Decoder nach einem Abriss mit Artefakten weiter */
@@ -1996,16 +1996,27 @@ async function streamIntoSource(url, source, session) {
                           };
                           buffer.addEventListener("updateend", appendNext);
                           const reader = response.body.getReader();
+                          /* Bei einem Netzwerkwechsel (z. B. WLAN -> Mobilfunk) merkt die alte Verbindung oft lange nicht,
+                             dass sie tot ist (kein Fehler, einfach keine Daten mehr) - dann würde fetch() hier endlos
+                             warten. Deshalb ab dem ersten Datenpaket selbst mitzählen und nach MSE_STALL_MS ohne
+                             Nachschub abbrechen, statt auf ein "waiting" des Audio-Elements zu warten (das wegen des
+                             Vorab-Puffers erst spät kommt). Der allererste Verbindungsaufbau bleibt unangetastet
+                             (dafür sorgt weiterhin CONNECT_TIMEOUT), damit langsam startende Sender nicht verfrüht
+                             abgebrochen werden. */
+                          let stallTimer = 0;
+                          const armStall = () => { clearTimeout(stallTimer); stallTimer = setTimeout(() => ctrl.abort(), MSE_STALL_MS); };
                           try {
                             while (true) {
                               const { value, done } = await reader.read();
                               if (session !== mse.session) return;
                               if (done) break;
+                              armStall();
                               queue.push(value);
                               appendNext();
                             }
                             streamBroken("Stream beendet", session);
                           } catch { streamBroken("Netzwerkfehler", session); }
+                          finally { clearTimeout(stallTimer); }
 }
 function joinChunks(chunks) {
                           const out = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
@@ -2077,7 +2088,16 @@ audio.addEventListener("waiting", () => {
                           if (attempt.played) { clearTimeout(reconnect.watch); reconnect.watch = setTimeout(() => { if (audio.readyState < 3) scheduleReconnect("Stream hängt"); }, 10000); }
 });
 audio.addEventListener("ended", () => { if (attempt.played) scheduleReconnect("Stream beendet"); });
-audio.addEventListener("pause", () => { updatePlayButton(); if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused"; });
+audio.addEventListener("pause", () => {
+                          updatePlayButton();
+                          if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
+                          // Von uns selbst ausgelöste Pausen (Neuverbinden, Sender wechseln, Stopp) laufen über
+                          // releaseSource(): dort ist die Quelle schon entfernt, wenn dieses Event eintrifft
+                          if (!audio.getAttribute("src")) return;
+                          // Alles andere ist eine Unterbrechung von außen (Anruf, Wecker, Sprachassistent):
+                          // Android/iOS geben die Wiedergabe danach oft nicht von selbst zurück - also nachhelfen
+                          if (attempt.played && current && attempt.id === current.ID) scheduleReconnect("Wiedergabe unterbrochen");
+});
 const MEDIA_ERRORS = { 1: "abgebrochen", 2: "Netzwerkfehler", 3: "Format nicht lesbar", 4: "Adresse/Format nicht unterstützt" };
 audio.addEventListener("error", () => {
                           if (!current || !audio.getAttribute("src")) return;
@@ -2322,6 +2342,7 @@ $("closeX").addEventListener("click", () => toggleSheet(false));
 
 /* Was ist neu: Versionsverlauf; der Punkt am Knopf zeigt eine noch nicht angesehene Version */
 const CHANGELOG = [
+                          { v: "1.11.4", d: "2026-12-27", items: ["Nach einem Anruf, Wecker oder Sprachassistent, der den Ton übernimmt, verbindet sich der Player von selbst neu statt stumm zu bleiben", "Netzwerkwechsel (z. B. WLAN auf Mobilfunk), bei dem die alte Verbindung keine Fehlermeldung mehr liefert, wird jetzt zuverlässig erkannt und automatisch neu verbunden"] },
                           { v: "1.11.3", d: "2026-12-23", items: ["Korrektur aus 1.11.2 gilt jetzt für jede Wiedergabeart (vorher nur beim neuen Edge-Fix-Weg); behebt auch über Stunden wachsenden Rückstand bei der normalen Wiedergabe"] },
                           { v: "1.11.2", d: "2026-12-23", items: ["Ton läuft nicht mehr zunehmend hinter dem echten Sender her (Titelanzeige passte irgendwann nicht mehr zum Gehörten)"] },
                           { v: "1.11.1", d: "2026-12-23", items: ["„Was ist neu“ in den Einstellungen: Versionsverlauf, ein Punkt am Knopf zeigt neue Versionen"] },
