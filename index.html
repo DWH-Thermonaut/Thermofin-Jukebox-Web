@@ -1687,7 +1687,7 @@
     <audio id="audio" preload="none" x-webkit-airplay="allow"></audio>
 
     <script>
-const APP_VERSION = "1.11.6";
+const APP_VERSION = "1.11.7";
 const APP_NAME = "DWH’s Jukebox";
 /* Adresse des eigenen Titel-Dienstes (Cloudflare Worker, siehe titel-dienst/worker.js), leer = nur direkte Abfrage */
 const TITLE_SERVICE = "https://jukebox-titel.ronny-herold-c5a.workers.dev/";
@@ -2124,9 +2124,13 @@ audio.addEventListener("pause", () => {
                           if (attempt.played && current && attempt.id === current.ID) {
                                                     setStatus("Pausiert (Ton anderweitig belegt)");
                                                     interrupted = true;
-                                                    // Verbindung sauber kappen: sonst läuft unser Nachladen im Hintergrund
-                                                    // unkontrolliert weiter und puffert, obwohl nichts davon abgespielt wird.
-                                                    releaseSource();
+                                                    // Nur das eigene MSE-Nachladen stoppen (sonst würde im Hintergrund
+                                                    // unkontrolliert weitergepuffert). audio.src bleibt dabei UNANGETASTET -
+                                                    // sonst verliert iOS/der Browser die Sperrbildschirm-/Kontrollzentrum-
+                                                    // Steuerung ("Jetzt läuft"), weil das Audio-Element keine gültige Quelle
+                                                    // mehr hat. Auf iOS kommt ohnehin immer der native Pfad zum Einsatz
+                                                    // (kein MSE), dort läuft hier also gar nichts mit.
+                                                    if (mse.ctrl) { mse.session++; mse.ctrl.abort(); mse.ctrl = null; }
                                                     interruptRetries = 0;
                                                     scheduleBgRetry();
                           }
@@ -2383,6 +2387,7 @@ $("closeX").addEventListener("click", () => toggleSheet(false));
 
 /* Was ist neu: Versionsverlauf; der Punkt am Knopf zeigt eine noch nicht angesehene Version */
 const CHANGELOG = [
+                          { v: "1.11.7", d: "2026-12-27", items: ["Korrektur aus 1.11.6: bei einer Unterbrechung (Anruf, Wecker) bleibt die Sperrbildschirm-/Kontrollzentrum-Steuerung (iPhone) jetzt erhalten, statt zu verschwinden"] },
                           { v: "1.11.6", d: "2026-12-27", items: ["Nach einem Anruf oder Wecker kommt die Wiedergabe jetzt auch automatisch zurück, wenn die App dabei im Hintergrund bleibt – nicht erst beim erneuten Öffnen", "Während der Ton anderweitig belegt ist, wird die Verbindung sauber getrennt statt im Hintergrund unkontrolliert weiterzupuffern"] },
                           { v: "1.11.5", d: "2026-12-27", items: ["Korrektur aus 1.11.4: bei einem Anruf/Wecker geht der Player jetzt erst in Pause, statt sofort um den Ton zu kämpfen und ihn zu verdrängen; zurück kommt er automatisch, sobald die Seite wieder aktiv ist"] },
                           { v: "1.11.4", d: "2026-12-27", items: ["Nach einem Anruf, Wecker oder Sprachassistent, der den Ton übernimmt, verbindet sich der Player von selbst neu statt stumm zu bleiben", "Netzwerkwechsel (z. B. WLAN auf Mobilfunk), bei dem die alte Verbindung keine Fehlermeldung mehr liefert, wird jetzt zuverlässig erkannt und automatisch neu verbunden"] },
